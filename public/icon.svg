@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bgGlow" cx="72%" cy="22%" r="75%">
+      <stop offset="0%" stop-color="#1E3A40" />
+      <stop offset="55%" stop-color="#0D1117" />
+      <stop offset="100%" stop-color="#090B0E" />
+    </radialGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4FD1C5" />
+      <stop offset="100%" stop-color="#2B9EB3" />
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bgGlow)" />
+  <rect x="20" y="20" width="472" height="472" rx="98" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4" />
+  <!-- Wallet Emblem -->
+  <rect x="116" y="156" width="280" height="204" rx="44" fill="#131822" stroke="url(#tealGrad)" stroke-width="12" />
+  <path d="M116 206 H344 C370 206 396 224 396 250 V268 C396 294 370 312 344 312 H296 C274 312 256 294 256 272 V246 C256 224 274 206 296 206" fill="#0F1722" stroke="url(#tealGrad)" stroke-width="10" />
+  <circle cx="308" cy="259" r="18" fill="url(#amberGrad)" />
+  <!-- Pulse Wave -->
+  <path d="M148 286 L184 286 L204 244 L228 314 L250 272 L272 286" fill="none" stroke="url(#tealGrad)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

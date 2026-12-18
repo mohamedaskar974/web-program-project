@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tsbuildinfo
+*.local
+.env*
+pulsevault-web-app.zip
+pulsevault-web-app.zip.url
