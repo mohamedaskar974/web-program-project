@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { Check, Pencil } from 'lucide-react';
 import type { CurrencyCode, WalletSettings } from '../types/wallet';
 import type { MonthSummary } from '../utils/analytics';
 import { formatMoney } from '../utils/formatters';
@@ -7,35 +9,55 @@ interface BucketSplitCardProps {
   summary: MonthSummary;
   settings: WalletSettings;
   currency: CurrencyCode;
+  onUpdateSettings?: (patch: Partial<WalletSettings>) => Promise<void>;
 }
 
-export function BucketSplitCard({ summary, settings, currency }: BucketSplitCardProps) {
+export function BucketSplitCard({
+  summary,
+  settings,
+  currency,
+  onUpdateSettings,
+}: BucketSplitCardProps) {
+  const [editingSplit, setEditingSplit] = useState(false);
+
   const needsCap = Math.round((summary.totalSalary * settings.splitNeeds) / 100);
   const wantsCap = Math.round((summary.totalSalary * settings.splitWants) / 100);
   const savingsCap = Math.round((summary.totalSalary * settings.splitSavings) / 100);
   const actualProjectedSavings = Math.max(0, summary.projectedSavings);
 
+  const handleSplitChange = async (needs: number, wants: number) => {
+    if (!onUpdateSettings) return;
+    const clampedNeeds = Math.max(10, Math.min(80, needs));
+    const clampedWants = Math.max(5, Math.min(90 - clampedNeeds, wants));
+    const savings = Math.max(5, 100 - clampedNeeds - clampedWants);
+    await onUpdateSettings({
+      splitNeeds: clampedNeeds,
+      splitWants: clampedWants,
+      splitSavings: savings,
+    });
+  };
+
   const buckets = [
     {
-      label: `Needs (${settings.splitNeeds}%)`,
+      label: `Daily Needs (${settings.splitNeeds}%)`,
       spent: summary.needsSpent,
       cap: needsCap,
       color: '#2DD4BF',
-      hint: 'Rent, groceries, bills, health',
+      hint: 'Rent, food, bills, health',
     },
     {
-      label: `Wants (${settings.splitWants}%)`,
+      label: `Extra Spending (${settings.splitWants}%)`,
       spent: summary.wantsSpent,
       cap: wantsCap,
       color: '#F59E0B',
-      hint: 'Shopping, dining out, apps',
+      hint: 'Shopping, outings, plans',
     },
     {
-      label: `Savings Target (${settings.splitSavings}%)`,
+      label: `Target to Save (${settings.splitSavings}%)`,
       spent: actualProjectedSavings,
       cap: savingsCap,
       color: '#34D399',
-      hint: 'Projected month-end savings',
+      hint: 'Expected savings this month',
       isSavings: true,
     },
   ];
@@ -47,14 +69,72 @@ export function BucketSplitCard({ summary, settings, currency }: BucketSplitCard
       transition={{ duration: 0.45, delay: 0.08 }}
       className="glass-card rounded-3xl p-5"
     >
-      <div className="mb-3.5 flex items-center justify-between">
+      <div className="mb-3.5 flex items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-base font-bold text-white">Salary Flow Allocation</h2>
+          <h2 className="font-display text-base font-bold text-white">How Your Salary Is Divided</h2>
           <p className="text-xs text-[#94A3B8]">
-            Auto-tracked against your {settings.splitNeeds}/{settings.splitWants}/{settings.splitSavings} rule
+            Plan: {settings.splitNeeds}% Needs • {settings.splitWants}% Extra • {settings.splitSavings}% Save
           </p>
         </div>
+
+        {onUpdateSettings && (
+          <button
+            type="button"
+            onClick={() => setEditingSplit(!editingSplit)}
+            className="glass-pill inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#2DD4BF] hover:bg-white/10"
+          >
+            {editingSplit ? (
+              <>
+                <Check className="h-3.5 w-3.5" />
+                Done
+              </>
+            ) : (
+              <>
+                <Pencil className="h-3 w-3" />
+                Edit %
+              </>
+            )}
+          </button>
+        )}
       </div>
+
+      {editingSplit && onUpdateSettings && (
+        <div className="mb-4 space-y-2.5 rounded-2xl border border-[#2DD4BF]/25 bg-[#2DD4BF]/[0.06] p-3.5">
+          <div>
+            <div className="flex justify-between text-xs text-white">
+              <span>Daily Needs %</span>
+              <span className="font-bold text-[#2DD4BF]">{settings.splitNeeds}%</span>
+            </div>
+            <input
+              type="range"
+              min={20}
+              max={75}
+              step={5}
+              value={settings.splitNeeds}
+              onChange={(e) => void handleSplitChange(Number(e.target.value), settings.splitWants)}
+              className="w-full accent-[#2DD4BF]"
+            />
+          </div>
+          <div>
+            <div className="flex justify-between text-xs text-white">
+              <span>Extra Spending %</span>
+              <span className="font-bold text-[#F59E0B]">{settings.splitWants}%</span>
+            </div>
+            <input
+              type="range"
+              min={5}
+              max={60}
+              step={5}
+              value={settings.splitWants}
+              onChange={(e) => void handleSplitChange(settings.splitNeeds, Number(e.target.value))}
+              className="w-full accent-[#F59E0B]"
+            />
+          </div>
+          <p className="text-[11px] text-[#CBD5E1]">
+            Savings Target automatically adjusts to <strong className="text-emerald-300">{settings.splitSavings}%</strong>.
+          </p>
+        </div>
+      )}
 
       <div className="space-y-3.5">
         {buckets.map((b) => {

@@ -183,7 +183,7 @@ export function QuickAddSheet({
                         />
                       )}
                       <span className="relative z-10">
-                        {tab === 'expense' ? 'Log Expense' : 'Credit Salary'}
+                        {tab === 'expense' ? 'Add Money Spent' : 'Add Salary'}
                       </span>
                     </button>
                   ))}
@@ -192,7 +192,7 @@ export function QuickAddSheet({
                 <div className="flex items-center gap-2">
                   <Pencil className="h-4 w-4 text-[#2DD4BF]" />
                   <h3 className="font-display text-base font-bold text-white">
-                    {editingTx ? 'Edit / Fix Expense' : 'Edit / Fix Salary'}
+                    {editingTx ? 'Edit Money Spent' : 'Edit Salary Amount'}
                   </h3>
                 </div>
               )}
@@ -282,20 +282,25 @@ export function QuickAddSheet({
                   {/* Bucket & Payment Mode */}
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-medium text-[#94A3B8]">Bucket</label>
+                      <label className="text-[11px] font-medium text-[#94A3B8]">Spending Type</label>
                       <div className="mt-1 flex gap-1.5">
-                        {(['needs', 'wants'] as const).map((b) => (
+                        {(
+                          [
+                            { id: 'needs', label: 'Daily Need' },
+                            { id: 'wants', label: 'Extra Want' },
+                          ] as const
+                        ).map((b) => (
                           <button
-                            key={b}
+                            key={b.id}
                             type="button"
-                            onClick={() => setBucket(b)}
-                            className={`flex-1 cursor-pointer rounded-xl border py-2 text-xs font-semibold capitalize ${
-                              bucket === b
+                            onClick={() => setBucket(b.id)}
+                            className={`flex-1 cursor-pointer rounded-xl border py-2 text-xs font-semibold ${
+                              bucket === b.id
                                 ? 'border-[#2DD4BF]/60 bg-[#2DD4BF]/15 text-[#2DD4BF]'
                                 : 'border-white/8 bg-white/[0.03] text-[#94A3B8]'
                             }`}
                           >
-                            {b}
+                            {b.label}
                           </button>
                         ))}
                       </div>
@@ -341,7 +346,7 @@ export function QuickAddSheet({
                       }`}
                     >
                       <Repeat className="h-3 w-3" />
-                      Recurring
+                      Every Month
                     </button>
                   </div>
                 </>
@@ -350,7 +355,7 @@ export function QuickAddSheet({
                   {/* Salary Form */}
                   <div>
                     <label className="text-[11px] font-medium text-[#94A3B8]">
-                      Base Salary Credited ({symbol})
+                      Salary Amount Received ({symbol})
                     </label>
                     <div className="mt-1 flex items-center rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-2.5 focus-within:border-[#2DD4BF]/60">
                       <span className="mr-2 text-xl font-bold text-[#2DD4BF]">{symbol}</span>
@@ -440,10 +445,10 @@ export function QuickAddSheet({
                   {mode === 'expense'
                     ? editingTx
                       ? 'Save Changes'
-                      : 'Save Expense to Device'
+                      : 'Save Spending'
                     : editingSalary
-                      ? 'Update Salary'
-                      : 'Credit Salary to Wallet'}
+                      ? 'Save Salary Changes'
+                      : 'Save Salary'}
                 </motion.button>
               </div>
             </form>

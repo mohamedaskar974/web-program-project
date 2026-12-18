@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Pencil, Repeat, Search, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Repeat, Search, Trash2 } from 'lucide-react';
 import type { CurrencyCode, ExpenseCategory, ExpenseTransaction } from '../types/wallet';
 import { CATEGORY_MAP } from '../utils/analytics';
 import { formatMoney, formatShortDate } from '../utils/formatters';
@@ -11,6 +11,7 @@ interface TransactionListProps {
   selectedCategory: ExpenseCategory | null;
   onDelete: (id: number) => void;
   onEdit?: (tx: ExpenseTransaction) => void;
+  onAddNew?: () => void;
 }
 
 export function TransactionList({
@@ -19,6 +20,7 @@ export function TransactionList({
   selectedCategory,
   onDelete,
   onEdit,
+  onAddNew,
 }: TransactionListProps) {
   const [query, setQuery] = useState('');
 
@@ -40,11 +42,21 @@ export function TransactionList({
     <section className="glass-card rounded-3xl p-5">
       <div className="mb-3.5 flex items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-base font-bold text-white">Spending Ledger</h2>
+          <h2 className="font-display text-base font-bold text-white">Your Spending List</h2>
           <p className="text-xs text-[#94A3B8]">
-            {filtered.length} {filtered.length === 1 ? 'entry' : 'entries'} stored locally
+            {filtered.length} {filtered.length === 1 ? 'item' : 'items'} • Tap Edit to fix any mistake
           </p>
         </div>
+        {onAddNew && (
+          <button
+            type="button"
+            onClick={onAddNew}
+            className="glass-pill inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-[#2DD4BF] hover:bg-white/10"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add Spend
+          </button>
+        )}
       </div>
 
       {/* Search Bar */}
@@ -54,14 +66,14 @@ export function TransactionList({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search merchant, category, UPI/Card..."
+          placeholder="Search item name, category, or UPI/Card..."
           className="w-full rounded-2xl border border-white/8 bg-white/[0.04] py-2.5 pr-4 pl-10 text-xs text-white placeholder-[#64748B] outline-none transition-colors focus:border-[#2DD4BF]/50"
         />
       </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/10 py-8 text-center text-xs text-[#64748B]">
-          No spending entries match this filter.
+          No spending items found. Tap &quot;Add Spend&quot; to record money spent.
         </div>
       ) : (
         <div className="space-y-2">
@@ -76,7 +88,7 @@ export function TransactionList({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, x: -30, scale: 0.95 }}
                   transition={{ duration: 0.25 }}
-                  className="group flex items-center justify-between gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-3 transition-colors hover:bg-white/[0.05]"
+                  className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-3 transition-colors hover:bg-white/[0.05]"
                 >
                   <button
                     type="button"
@@ -93,10 +105,10 @@ export function TransactionList({
                       <div className="flex items-center gap-1.5">
                         <p className="truncate text-sm font-semibold text-white">{tx.title}</p>
                         {tx.isRecurring && (
-                          <Repeat className="h-3 w-3 shrink-0 text-[#38BDF8]" aria-label="Recurring" />
+                          <Repeat className="h-3 w-3 shrink-0 text-[#38BDF8]" aria-label="Every Month" />
                         )}
                       </div>
-                      <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#94A3B8]">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#94A3B8]">
                         <span>{meta.label}</span>
                         <span>•</span>
                         <span>{formatShortDate(tx.date)}</span>
@@ -115,22 +127,20 @@ export function TransactionList({
                       <button
                         type="button"
                         onClick={() => onEdit(tx)}
-                        aria-label="Edit transaction"
-                        title="Edit amount or details"
-                        className="cursor-pointer rounded-xl p-1.5 text-[#94A3B8] transition-colors hover:bg-[#2DD4BF]/15 hover:text-[#2DD4BF]"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-[#2DD4BF] transition-colors hover:bg-[#2DD4BF]/15"
                       >
-                        <Pencil className="h-3.5 w-3.5" />
+                        <Pencil className="h-3 w-3" />
+                        Edit
                       </button>
                     )}
                     {tx.id !== undefined && (
                       <button
                         type="button"
                         onClick={() => onDelete(tx.id!)}
-                        aria-label="Delete transaction"
-                        title="Remove entry"
-                        className="cursor-pointer rounded-xl p-1.5 text-[#64748B] transition-colors hover:bg-rose-500/15 hover:text-rose-400"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-rose-500/20 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 transition-colors hover:bg-rose-500/20"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3 w-3" />
+                        Delete
                       </button>
                     )}
                   </div>

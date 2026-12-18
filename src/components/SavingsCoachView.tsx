@@ -126,10 +126,10 @@ export function SavingsCoachView({
             <div>
               <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-[#2DD4BF]/25 bg-[#2DD4BF]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#2DD4BF]">
                 <Sparkles className="h-3 w-3" />
-                <span>How to Save More</span>
+                <span>Money Advice</span>
               </div>
               <h2 className="font-display text-base font-bold text-white">
-                Smart On-Device Savings Coach
+                Tips to Save More Money
               </h2>
             </div>
           </div>
@@ -186,8 +186,8 @@ export function SavingsCoachView({
           <div className="flex items-center gap-2">
             <PiggyBank className="h-5 w-5 text-[#2DD4BF]" />
             <div>
-              <h2 className="font-display text-base font-bold text-white">Savings Vaults</h2>
-              <p className="text-xs text-[#94A3B8]">Pay yourself first on payday</p>
+              <h2 className="font-display text-base font-bold text-white">My Savings Goals</h2>
+              <p className="text-xs text-[#94A3B8]">Save money for things you plan to buy</p>
             </div>
           </div>
 
@@ -197,7 +197,7 @@ export function SavingsCoachView({
             className="glass-pill inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-[#2DD4BF] hover:bg-white/10"
           >
             <Plus className="h-3.5 w-3.5" />
-            New Vault
+            New Goal
           </button>
         </div>
 
@@ -294,24 +294,22 @@ export function SavingsCoachView({
                       </p>
                     </div>
                     {g.id !== undefined && (
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => openEditGoal(g)}
-                          aria-label="Edit vault"
-                          title="Edit vault amount or name"
-                          className="cursor-pointer rounded-xl p-1.5 text-[#94A3B8] hover:bg-[#2DD4BF]/15 hover:text-[#2DD4BF]"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-[#2DD4BF] hover:bg-[#2DD4BF]/15"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <Pencil className="h-3 w-3" />
+                          Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => onDeleteGoal(g.id!)}
-                          aria-label="Delete vault"
-                          title="Delete vault"
-                          className="cursor-pointer rounded-xl p-1.5 text-[#64748B] hover:bg-rose-500/15 hover:text-rose-400"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-3 w-3" />
+                          Delete
                         </button>
                       </div>
                     )}

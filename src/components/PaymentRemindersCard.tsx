@@ -192,10 +192,10 @@ export function PaymentRemindersCard({
             </div>
             <div>
               <h2 className="font-display text-base font-bold text-white">
-                You Need to Pay Tracker
+                Bills &amp; Payments Due
               </h2>
               <p className="text-xs text-[#94A3B8]">
-                Auto-reminds due bills & deducts from safe cash
+                Reminds you what to pay &amp; shows money left after bills
               </p>
             </div>
           </div>
@@ -208,7 +208,7 @@ export function PaymentRemindersCard({
                 className="glass-pill inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold text-[#FBBF24] hover:bg-white/10"
               >
                 <Bell className="h-3 w-3" />
-                Enable Alerts
+                Turn On Alerts
               </button>
             )}
             <button
@@ -220,7 +220,7 @@ export function PaymentRemindersCard({
               className="glass-pill inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-[#2DD4BF] hover:bg-white/10"
             >
               <Plus className="h-3.5 w-3.5" />
-              {showForm ? 'Close' : 'Add Due'}
+              {showForm ? 'Close' : 'Add Bill'}
             </button>
           </div>
         </div>
@@ -238,7 +238,7 @@ export function PaymentRemindersCard({
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
-            <p className="text-[11px] font-medium text-[#94A3B8]">Free Cash After Bills</p>
+            <p className="text-[11px] font-medium text-[#94A3B8]">Left After Paying Bills</p>
             <p
               className={`mt-0.5 text-base font-extrabold tabular-nums ${
                 freeCashAfterBills < 0 ? 'text-rose-400' : 'text-[#2DD4BF]'
@@ -247,7 +247,7 @@ export function PaymentRemindersCard({
               {formatMoney(freeCashAfterBills, currency)}
             </p>
             <p className="text-[10px] text-[#94A3B8]">
-              {freeCashAfterBills < 0 ? 'Salary short for bills!' : 'Safe to spend / save'}
+              {freeCashAfterBills < 0 ? 'Not enough salary for bills!' : 'Safe to use or save'}
             </p>
           </div>
         </div>
@@ -418,7 +418,7 @@ export function PaymentRemindersCard({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {!r.isPaid ? (
                       <button
                         type="button"
@@ -432,31 +432,29 @@ export function PaymentRemindersCard({
                         <button
                           type="button"
                           onClick={() => void onUpdateReminder(r.id!, { lastPaidMonth: null })}
-                          title="Mark as unpaid"
-                          className="cursor-pointer rounded-lg p-1.5 text-[#94A3B8] hover:bg-white/10 hover:text-white"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] hover:bg-white/10"
                         >
-                          <Undo2 className="h-3.5 w-3.5" />
+                          <Undo2 className="h-3 w-3" />
+                          Undo
                         </button>
                       )
                     )}
                     <button
                       type="button"
                       onClick={() => openEdit(r)}
-                      aria-label="Edit reminder"
-                      title="Edit reminder"
-                      className="cursor-pointer rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#2DD4BF]/15 hover:text-[#2DD4BF]"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-[#2DD4BF] hover:bg-[#2DD4BF]/15"
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-3 w-3" />
+                      Edit
                     </button>
                     {r.id !== undefined && (
                       <button
                         type="button"
                         onClick={() => void onDeleteReminder(r.id!)}
-                        aria-label="Delete reminder"
-                        title="Delete reminder"
-                        className="cursor-pointer rounded-lg p-1.5 text-[#64748B] hover:bg-rose-500/15 hover:text-rose-400"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3 w-3" />
+                        Delete
                       </button>
                     )}
                   </div>

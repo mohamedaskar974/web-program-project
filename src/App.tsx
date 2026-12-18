@@ -298,10 +298,10 @@ export function App() {
             </div>
             <div>
               <h1 className="font-display text-sm font-extrabold tracking-tight text-white">
-                PulseVault
+                {settings.userName || 'My Salary Wallet'}
               </h1>
               <p className="text-[10px] font-medium text-[#64748B]">
-                {activeProfile.name} • Device DB
+                {activeProfile.name} • Saved on this phone
               </p>
             </div>
           </div>
@@ -310,9 +310,9 @@ export function App() {
           <div className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1 md:flex">
             {(
               [
-                { id: 'monitor', label: 'Salary Monitor', icon: Wallet },
+                { id: 'monitor', label: 'Home', icon: Wallet },
                 { id: 'spending', label: 'Spending', icon: PieChart },
-                { id: 'save', label: 'Savings Coach', icon: PiggyBank },
+                { id: 'save', label: 'Tips & Goals', icon: PiggyBank },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -368,7 +368,7 @@ export function App() {
               className="teal-cta hidden cursor-pointer items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold md:inline-flex"
             >
               <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-              Log Expense
+              Add Spend
             </button>
 
             {installPrompt && (
@@ -378,16 +378,17 @@ export function App() {
                 className="teal-cta inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold"
               >
                 <Download className="h-3 w-3" />
-                Install
+                Install App
               </button>
             )}
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
               aria-label="Open Settings"
-              className="glass-pill cursor-pointer rounded-full p-2 text-[#CBD5E1] transition-colors hover:text-white"
+              className="glass-pill inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#CBD5E1] transition-colors hover:text-white"
             >
-              <Settings className="h-4 w-4" />
+              <Settings className="h-3.5 w-3.5" />
+              <span>Settings</span>
             </button>
           </div>
         </div>
@@ -470,35 +471,45 @@ export function App() {
                   currency={settings.currency}
                   onAddExpense={openExpenseSheet}
                   onAddSalary={openSalarySheet}
+                  onEditLatestSalary={
+                    salaries.length > 0
+                      ? () => {
+                          setEditingTx(null);
+                          setEditingSalary(salaries[0]);
+                          setSheetMode('salary');
+                          setSheetOpen(true);
+                        }
+                      : undefined
+                  }
                 />
 
-                {/* Credited Salaries This Month */}
+                {/* Money Received (Salary & Bonus) */}
                 {salaries.length > 0 && (
                   <section className="glass-card rounded-3xl p-4 sm:p-5">
                     <div className="mb-2.5 flex items-center justify-between">
                       <h2 className="font-display text-sm font-bold text-white">
-                        Credited Income ({salaries.length})
+                        Money Received ({salaries.length})
                       </h2>
                       <button
                         type="button"
                         onClick={openSalarySheet}
                         className="cursor-pointer text-xs font-semibold text-[#2DD4BF]"
                       >
-                        + Add Credit
+                        + Add Salary
                       </button>
                     </div>
                     <div className="space-y-2">
                       {salaries.map((sal) => (
                         <div
                           key={sal.id}
-                          className="flex items-center justify-between gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-2.5"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-2.5"
                         >
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-xs font-semibold text-white">{sal.source}</p>
                             <p className="text-[11px] text-[#94A3B8]">
-                              Credited {sal.creditedDate}
+                              Received {sal.creditedDate}
                               {sal.bonus > 0
-                                ? ` • Incl. bonus ${formatMoney(sal.bonus, settings.currency)}`
+                                ? ` • Extra ${formatMoney(sal.bonus, settings.currency)}`
                                 : ''}
                             </p>
                           </div>
@@ -514,21 +525,19 @@ export function App() {
                                 setSheetMode('salary');
                                 setSheetOpen(true);
                               }}
-                              aria-label="Edit salary"
-                              title="Edit salary amount"
-                              className="cursor-pointer rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#2DD4BF]/15 hover:text-[#2DD4BF]"
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-[#2DD4BF] hover:bg-[#2DD4BF]/15"
                             >
-                              <Pencil className="h-3.5 w-3.5" />
+                              <Pencil className="h-3 w-3" />
+                              Edit
                             </button>
                             {sal.id !== undefined && (
                               <button
                                 type="button"
                                 onClick={() => handleDeleteSalary(sal.id!)}
-                                aria-label="Delete salary"
-                                title="Delete salary entry"
-                                className="cursor-pointer rounded-lg p-1.5 text-[#64748B] hover:bg-rose-500/15 hover:text-rose-400"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20"
                               >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                <Trash2 className="h-3 w-3" />
+                                Delete
                               </button>
                             )}
                           </div>
@@ -540,7 +549,7 @@ export function App() {
               </div>
 
               <div className="space-y-5 lg:col-span-7">
-                {/* How to Manage Your Money — Live Suggestions */}
+                {/* Easy Ways to Manage Your Money */}
                 <section className="glass-card relative overflow-hidden rounded-3xl p-4 sm:p-5">
                   <div className="teal-glow-bg pointer-events-none absolute inset-0" />
                   <div className="relative z-10">
@@ -548,7 +557,7 @@ export function App() {
                       <div className="flex items-center gap-2">
                         <Lightbulb className="h-4 w-4 text-[#2DD4BF]" />
                         <h2 className="font-display text-sm font-bold text-white">
-                          How to Manage Your Money
+                          Easy Ways to Manage Your Money
                         </h2>
                       </div>
                       <button
@@ -556,7 +565,7 @@ export function App() {
                         onClick={() => setActiveTab('save')}
                         className="cursor-pointer text-xs font-semibold text-[#2DD4BF]"
                       >
-                        Full Coach →
+                        See All Tips →
                       </button>
                     </div>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -575,7 +584,7 @@ export function App() {
                   </div>
                 </section>
 
-                {/* You Need to Pay Tracker & Reminders */}
+                {/* Bills & Payments Due */}
                 <PaymentRemindersCard
                   reminders={reminders}
                   monthKey={monthKey}
@@ -591,6 +600,7 @@ export function App() {
                   summary={summary}
                   settings={settings}
                   currency={settings.currency}
+                  onUpdateSettings={handleUpdateSettings}
                 />
 
                 {/* Recent Activity */}
@@ -599,6 +609,7 @@ export function App() {
                   currency={settings.currency}
                   selectedCategory={null}
                   onDelete={handleDeleteTx}
+                  onAddNew={openExpenseSheet}
                   onEdit={(tx) => {
                     setEditingSalary(null);
                     setEditingTx(tx);
@@ -632,6 +643,7 @@ export function App() {
                   currency={settings.currency}
                   selectedCategory={selectedCategory}
                   onDelete={handleDeleteTx}
+                  onAddNew={openExpenseSheet}
                   onEdit={(tx) => {
                     setEditingSalary(null);
                     setEditingTx(tx);
@@ -671,10 +683,10 @@ export function App() {
         <div className="mx-auto flex max-w-lg items-center justify-around">
           {(
             [
-              { id: 'monitor', label: 'Salary', icon: Wallet },
-              { id: 'spending', label: 'Spending', icon: PieChart },
+              { id: 'monitor', label: 'Home', icon: Wallet },
+              { id: 'spending', label: 'Spent', icon: PieChart },
               { id: 'add', label: 'Add', icon: Plus },
-              { id: 'save', label: 'Save', icon: PiggyBank },
+              { id: 'save', label: 'Tips', icon: PiggyBank },
             ] as const
           ).map((item) => {
             if (item.id === 'add') {

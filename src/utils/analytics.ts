@@ -234,9 +234,9 @@ export function generateSavingsInsights(
     insights.push({
       id: 'no-salary',
       severity: 'tip',
-      title: 'Log this month’s salary first',
+      title: 'Add your monthly salary first',
       description:
-        'Add your credited salary so PulseVault can calculate your daily safe-to-spend cap and savings targets.',
+        'Tap "Add Salary" to enter the money you got this month. The app will automatically show how much you can spend each day.',
     });
     return insights;
   }
@@ -253,12 +253,12 @@ export function generateSavingsInsights(
       severity: freeCash < 0 ? 'alert' : 'tip',
       title:
         freeCash < 0
-          ? `Reserve ${formatMoney(unpaidBillsTotal, currency)} for unpaid bills immediately`
-          : `Set aside ${formatMoney(unpaidBillsTotal, currency)} for upcoming dues`,
+          ? `Keep ${formatMoney(unpaidBillsTotal, currency)} ready for unpaid bills`
+          : `Save ${formatMoney(unpaidBillsTotal, currency)} for your upcoming bills`,
       description:
         freeCash < 0
-          ? `Your remaining salary (${formatMoney(summary.remaining, currency)}) is short by ${formatMoney(Math.abs(freeCash), currency)} to cover upcoming bills. Pause all non-essential spending.`
-          : `After paying upcoming bills, you have ${formatMoney(freeCash, currency)} left. Keep daily discretionary spending under ${formatMoney(safeDailyAfterBills, currency)}/day to protect your savings.`,
+          ? `Your balance (${formatMoney(summary.remaining, currency)}) is short by ${formatMoney(Math.abs(freeCash), currency)} to pay your pending bills. Stop extra spending now.`
+          : `After paying your pending bills, you have ${formatMoney(freeCash, currency)} left. Spend under ${formatMoney(safeDailyAfterBills, currency)} per day to reach your savings goal.`,
     });
   }
 
@@ -270,16 +270,16 @@ export function generateSavingsInsights(
     insights.push({
       id: 'pace-alert',
       severity: summary.remaining < 0 ? 'alert' : 'warn',
-      title: 'Spending pace threatens your savings goal',
-      description: `At ${formatMoney(summary.dailyAverageSpend, currency)}/day, you may miss your ${settings.splitSavings}% savings goal by ${formatMoney(gap, currency)}. Trimming ${formatMoney(dailyTrim, currency)}/day puts you back on track.`,
+      title: 'You are spending too fast this month',
+      description: `You spend about ${formatMoney(summary.dailyAverageSpend, currency)} every day. Try spending ${formatMoney(dailyTrim, currency)} less per day so you can still save ${settings.splitSavings}% of your salary.`,
       potentialMonthlySave: gap,
     });
   } else {
     insights.push({
       id: 'pace-good',
       severity: 'good',
-      title: 'You are ahead of your savings target',
-      description: `Great discipline! You’re on track to save ${formatMoney(summary.projectedSavings, currency)} this month (${expectedPacePercent}% of the month elapsed, ${summary.spentPercent}% of salary used).`,
+      title: 'Good job! Your spending is on track',
+      description: `At this rate, you can save ${formatMoney(summary.projectedSavings, currency)} this month (${expectedPacePercent}% of the month finished, ${summary.spentPercent}% of salary spent).`,
     });
   }
 
@@ -290,8 +290,8 @@ export function generateSavingsInsights(
     insights.push({
       id: 'wants-over',
       severity: 'warn',
-      title: 'Lifestyle (“Wants”) bucket exceeded',
-      description: `Non-essential spending hit ${formatMoney(summary.wantsSpent, currency)} vs your ${settings.splitWants}% limit (${formatMoney(wantsBudget, currency)}). Pause impulse buys to recover ${formatMoney(over, currency)}.`,
+      title: 'Extra spending went over your limit',
+      description: `You spent ${formatMoney(summary.wantsSpent, currency)} on shopping & fun, which is ${formatMoney(over, currency)} above your ${formatMoney(wantsBudget, currency)} limit. Pause non-essential buys to recover.`,
       potentialMonthlySave: over,
     });
   }
@@ -305,8 +305,8 @@ export function generateSavingsInsights(
     insights.push({
       id: 'top-leak',
       severity: 'tip',
-      title: `Cut 20% from ${topDiscretionary.category.label}`,
-      description: `${topDiscretionary.category.label} took ${topDiscretionary.percent}% of your spending (${formatMoney(topDiscretionary.amount, currency)}). Trimming 20% saves ${formatMoney(twentyPercentCut, currency)}/mo (${formatMoney(twentyPercentCut * 12, currency)}/year).`,
+      title: `Spend a little less on ${topDiscretionary.category.label}`,
+      description: `${topDiscretionary.category.label} is ${topDiscretionary.percent}% of what you spent (${formatMoney(topDiscretionary.amount, currency)}). Cutting just 20% saves ${formatMoney(twentyPercentCut, currency)} each month.`,
       potentialMonthlySave: twentyPercentCut,
     });
   }
@@ -317,8 +317,8 @@ export function generateSavingsInsights(
     insights.push({
       id: 'recurring',
       severity: recPct > 45 ? 'warn' : 'tip',
-      title: `${recPct}% locked in fixed bills & subscriptions`,
-      description: `${formatMoney(summary.recurringTotal, currency)} goes to recurring commitments. Audit unused streaming or app plans once a quarter to unlock instant savings.`,
+      title: `${recPct}% of salary goes to monthly bills`,
+      description: `${formatMoney(summary.recurringTotal, currency)} is used on monthly bills and plans. Cancel any app or plan you don't use to save money immediately.`,
     });
   }
 
@@ -327,9 +327,9 @@ export function generateSavingsInsights(
     insights.push({
       id: 'nospend',
       severity: 'good',
-      title: `${summary.noSpendDays} Zero-Spend Days this month`,
+      title: `${summary.noSpendDays} days with ₹0 spent`,
       description:
-        'Each zero-spend day stretches your daily safe limit and builds compounding savings momentum.',
+        'Great habit! Every day you spend nothing helps your remaining salary last longer.',
     });
   }
 

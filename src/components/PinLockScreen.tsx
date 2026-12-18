@@ -41,9 +41,9 @@ export function PinLockScreen({ expectedPin, onUnlock }: PinLockScreenProps) {
         <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 text-[#2DD4BF]">
           <Shield className="h-7 w-7" />
         </div>
-        <h1 className="font-display text-xl font-bold text-white">PulseVault Locked</h1>
+        <h1 className="font-display text-xl font-bold text-white">Wallet Locked</h1>
         <p className="mt-1 text-xs text-[#94A3B8]">
-          {error ? 'Incorrect PIN, try again' : 'Enter your 4-digit local PIN'}
+          {error ? 'Wrong PIN. Please try again' : 'Enter your 4-digit PIN'}
         </p>
 
         {/* PIN Dots */}

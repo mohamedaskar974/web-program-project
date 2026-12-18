@@ -10,7 +10,6 @@ import {
   Trash2,
   Upload,
   Users,
-  X,
 } from 'lucide-react';
 import type { CurrencyCode, WalletSettings } from '../types/wallet';
 import {
@@ -47,9 +46,16 @@ export function SettingsModal({
   onUpdateSettings,
 }: SettingsModalProps) {
   const [pinDraft, setPinDraft] = useState(settings.pinCode ?? '');
+  const [nameDraft, setNameDraft] = useState(settings.userName ?? 'My Wallet');
   const [statusMsg, setStatusMsg] = useState('');
   const [newProfileName, setNewProfileName] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleSaveName = async () => {
+    const clean = nameDraft.trim() || 'My Wallet';
+    await onUpdateSettings({ userName: clean });
+    setStatusMsg('Wallet name updated.');
+  };
 
   const profiles = getProfiles();
   const activeProfile = getActiveProfile();
@@ -155,17 +161,17 @@ export function SettingsModal({
           >
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="font-display text-lg font-bold text-white">Wallet Settings</h2>
+                <h2 className="font-display text-lg font-bold text-white">App Settings</h2>
                 <p className="text-xs text-[#94A3B8]">
-                  100% stored inside this device • Zero cloud DB
+                  Everything is saved privately on your phone
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="cursor-pointer rounded-full bg-white/5 p-2 text-[#94A3B8] hover:text-white"
+                className="cursor-pointer rounded-full bg-white/5 px-3 py-1.5 text-xs font-semibold text-[#CBD5E1] hover:text-white"
               >
-                <X className="h-4 w-4" />
+                Close
               </button>
             </div>
 
@@ -176,15 +182,36 @@ export function SettingsModal({
             )}
 
             <div className="space-y-4">
+              {/* Editable Wallet Name */}
+              <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
+                <p className="text-xs font-semibold text-white">Your Wallet Name</p>
+                <div className="mt-2 flex gap-2">
+                  <input
+                    type="text"
+                    value={nameDraft}
+                    onChange={(e) => setNameDraft(e.target.value)}
+                    placeholder="e.g., Askar's Wallet"
+                    className="flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white outline-none focus:border-[#2DD4BF]/50"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveName()}
+                    className="teal-cta cursor-pointer rounded-xl px-4 py-2 text-xs font-bold"
+                  >
+                    Save
+                  </button>
+                </div>
+              </div>
+
               {/* Separate Per-User In-App Database Profiles */}
               <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
                 <div className="flex items-center gap-2 text-xs font-semibold text-white">
                   <Users className="h-3.5 w-3.5 text-[#2DD4BF]" />
-                  <span>Separate Wallet Databases (Profiles)</span>
+                  <span>Separate Accounts on This Phone</span>
                 </div>
                 <p className="mt-1 text-[11px] text-[#94A3B8]">
-                  Every phone gets its own private DB automatically. You can also create separate
-                  wallets on this device.
+                  Each phone gets its own private storage automatically. You can also add separate
+                  accounts here for family or business.
                 </p>
                 <div className="mt-2.5 space-y-1.5">
                   {profiles.map((p) => {
@@ -263,7 +290,7 @@ export function SettingsModal({
 
               {/* Currency */}
               <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
-                <p className="text-xs font-semibold text-white">Display Currency</p>
+                <p className="text-xs font-semibold text-white">Choose Money Type (₹ / $)</p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {CURRENCIES.map((c) => (
                     <button
@@ -285,15 +312,15 @@ export function SettingsModal({
               {/* Salary Split Rule */}
               <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-white">Salary Rule (Needs / Wants / Save)</p>
+                  <p className="text-xs font-semibold text-white">How Salary Is Divided</p>
                   <span className="text-xs font-bold text-[#2DD4BF]">
-                    {settings.splitNeeds}% / {settings.splitWants}% / {settings.splitSavings}%
+                    {settings.splitNeeds}% Needs / {settings.splitWants}% Extra / {settings.splitSavings}% Save
                   </span>
                 </div>
                 <div className="mt-3 space-y-2.5">
                   <div>
                     <div className="flex justify-between text-[11px] text-[#94A3B8]">
-                      <span>Needs</span>
+                      <span>Daily Needs</span>
                       <span>{settings.splitNeeds}%</span>
                     </div>
                     <input
@@ -308,7 +335,7 @@ export function SettingsModal({
                   </div>
                   <div>
                     <div className="flex justify-between text-[11px] text-[#94A3B8]">
-                      <span>Wants</span>
+                      <span>Extra Spending</span>
                       <span>{settings.splitWants}%</span>
                     </div>
                     <input
@@ -354,7 +381,7 @@ export function SettingsModal({
               <div className="rounded-2xl border border-[#2DD4BF]/20 bg-[#2DD4BF]/[0.05] p-4">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#2DD4BF]">
                   <Smartphone className="h-4 w-4" />
-                  <span>Install on iOS & Android</span>
+                  <span>Add App Icon to Phone Home Screen</span>
                 </div>
                 <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-[#CBD5E1]">
                   <li>
@@ -373,7 +400,7 @@ export function SettingsModal({
 
               {/* Local Data Backup & Demo Controls */}
               <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
-                <p className="text-xs font-semibold text-white">On-Device Database Controls</p>
+                <p className="text-xs font-semibold text-white">Backup &amp; Reset Data</p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -381,7 +408,7 @@ export function SettingsModal({
                     className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] py-2 text-xs font-medium text-white hover:bg-white/10"
                   >
                     <Download className="h-3.5 w-3.5 text-[#2DD4BF]" />
-                    Export JSON
+                    Save Backup File
                   </button>
 
                   <button
@@ -390,7 +417,7 @@ export function SettingsModal({
                     className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] py-2 text-xs font-medium text-white hover:bg-white/10"
                   >
                     <Upload className="h-3.5 w-3.5 text-[#F59E0B]" />
-                    Restore JSON
+                    Load Backup File
                   </button>
                   <input
                     ref={fileInputRef}
@@ -404,24 +431,24 @@ export function SettingsModal({
                     type="button"
                     onClick={async () => {
                       await seedSampleMonth(settings.currency === 'INR' ? 1 : 0.05);
-                      setStatusMsg('Sample salary month loaded.');
+                      setStatusMsg('Example salary month loaded.');
                     }}
                     className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] py-2 text-xs font-medium text-[#CBD5E1] hover:bg-white/10"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-[#2DD4BF]" />
-                    Load Demo Data
+                    Load Example Month
                   </button>
 
                   <button
                     type="button"
                     onClick={async () => {
                       await clearAllData();
-                      setStatusMsg('All local wallet data cleared.');
+                      setStatusMsg('All saved data cleared.');
                     }}
                     className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-rose-500/25 bg-rose-500/10 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    Reset Wallet
+                    Clear All Data
                   </button>
                 </div>
               </div>

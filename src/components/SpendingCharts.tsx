@@ -57,22 +57,22 @@ export function SpendingCharts({ summary, currency, onSelectCategory }: Spending
         <div className="relative z-10">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="font-display text-base font-bold text-white">Where Your Salary Went</h2>
-              <p className="text-xs text-[#94A3B8]">Tap a category to filter spending</p>
+              <h2 className="font-display text-base font-bold text-white">Where Your Money Went</h2>
+              <p className="text-xs text-[#94A3B8]">Tap any item to filter your spending list</p>
             </div>
             {activeCat && (
               <button
                 onClick={() => handleToggleCategory(activeCat)}
-                className="cursor-pointer rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-[#2DD4BF]"
+                className="cursor-pointer rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-[#2DD4BF]"
               >
-                Reset
+                Show All
               </button>
             )}
           </div>
 
           {summary.categoryTotals.length === 0 ? (
             <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed border-white/10 text-xs text-[#64748B]">
-              Log an expense to see your spending breakdown
+              Add money spent to see where your salary goes
             </div>
           ) : (
             <div className="flex flex-col items-center gap-5 sm:flex-row">
@@ -172,9 +172,9 @@ export function SpendingCharts({ summary, currency, onSelectCategory }: Spending
       >
         <div className="mb-3 flex items-center justify-between">
           <div>
-            <h3 className="font-display text-sm font-bold text-white">Daily Spending Pulse</h3>
+            <h3 className="font-display text-sm font-bold text-white">Money Spent Each Day</h3>
             <p className="text-[11px] text-[#94A3B8]">
-              Avg {formatMoney(summary.dailyAverageSpend, currency)}/day • {summary.noSpendDays} zero-spend days
+              Average {formatMoney(summary.dailyAverageSpend, currency)}/day • {summary.noSpendDays} days with ₹0 spent
             </p>
           </div>
         </div>
